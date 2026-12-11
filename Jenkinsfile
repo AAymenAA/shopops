@@ -42,9 +42,10 @@ pipeline {
               sh "docker push ${image}:${env.BUILD_NUMBER}"
               sh "docker push ${image}:latest"
             }
-            stage("Cleanup ${svc}") {
+                        stage("Cleanup ${svc}") {
               sh "docker rmi ${image}:${env.BUILD_NUMBER} ${image}:latest || true"
               sh "docker image prune -f || true"
+              sh "docker builder prune -af || true"
             }
           }
         }
