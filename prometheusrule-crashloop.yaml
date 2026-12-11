@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"monitoring.coreos.com/v1","kind":"PrometheusRule","metadata":{"annotations":{},"labels":{"release":"monitoring"},"name":"shopops-alerts","namespace":"monitoring"},"spec":{"groups":[{"name":"shopops.rules","rules":[{"alert":"PodCrashLoopBackOff","annotations":{"description":"Le conteneur {{ $labels.container }} a redémarré au moins 3 fois en 5 minutes.","summary":"Pod {{ $labels.namespace }}/{{ $labels.pod }} redémarre en boucle (CrashLoopBackOff)"},"expr":"increase(kube_pod_container_status_restarts_total[5m]) \u003e= 3","for":"1m","labels":{"severity":"critical"}}]}]}}
+    prometheus-operator-validated: "true"
+  labels:
+    release: monitoring
+  name: shopops-alerts
+  namespace: monitoring
+spec:
+  groups:
+  - name: shopops.rules
+    rules:
+    - alert: PodCrashLoopBackOff
+      annotations:
+        description: Le conteneur {{ $labels.container }} a redémarré au moins 3 fois
+          en 5 minutes.
+        summary: Pod {{ $labels.namespace }}/{{ $labels.pod }} redémarre en boucle
+          (CrashLoopBackOff)
+      expr: increase(kube_pod_container_status_restarts_total[15m]) >= 2
+      for: 1m
+      labels:
+        severity: critical
