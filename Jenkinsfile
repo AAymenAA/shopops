@@ -6,7 +6,7 @@ pipeline {
     timeout(time: 90, unit: 'MINUTES')
   }
 
-    environment {
+  environment {
     AWS_REGION      = 'us-east-1'
     AWS_ACCOUNT     = '339712906865'
     REGISTRY        = "${AWS_ACCOUNT}.dkr.ecr.${AWS_REGION}.amazonaws.com"
@@ -14,13 +14,13 @@ pipeline {
     TRIVY_CACHE_DIR = '/var/lib/jenkins/trivy-cache'
   }
 
-      stage('Prepare Dirs') {
+  stages {
+    stage('Prepare Dirs') {
       steps {
         sh 'mkdir -p $TMPDIR $TRIVY_CACHE_DIR'
       }
     }
 
-  stages {
     stage('ECR Login') {
       steps {
         sh 'aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $REGISTRY'
